@@ -1,0 +1,24 @@
+steps:
+  - name: "Setup Environment"
+    commands:
+      - pip install -r requirements.txt
+      - mkdir -p data
+      - cd models && python train_models.py
+
+  - name: "Run Unit Tests"
+    commands:
+      - pytest tests/ -v
+
+  - name: "Build and Deploy"
+    commands:
+      - docker-compose build
+      - docker-compose up -d
+
+  - name: "Run Analysis"
+    commands:
+      - sleep 5  # Wait for services to start
+      - python analysis/run_analysis.py
+
+  - name: "Start Dashboard"
+    commands:
+      - streamlit run analysis/dashboard.py --server.port=8501 --server.address=0.0.0.0
